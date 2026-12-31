@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: #FCFBF7;
+    color: #13221C;
+    overflow-x: clip;
+  }
+
+  /* High-contrast accessible focus ring */
+  :focus-visible {
+    outline: 2.5px solid #D97706;
+    outline-offset: 2px;
+  }
+}
+
+/* Kannada readability enhancement */
+.lang-kn {
+  font-family: "Noto Sans Kannada", "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.65;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* GPU-friendly 3D perspective helpers */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+/* Subtle custom scrollbars for tables and mobile chip strips */
+.clean-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+.clean-scroll::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+.clean-scroll::-webkit-scrollbar-track {
+  background: #F6F3EA;
+  border-radius: 9999px;
+}
+.clean-scroll::-webkit-scrollbar-thumb {
+  background: #B8DAC9;
+  border-radius: 9999px;
+}
+.clean-scroll::-webkit-scrollbar-thumb:hover {
+  background: #85BFA5;
+}
+
+/* Lightweight CSS floating animations respecting reduced-motion */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(2deg);
+  }
+}
+
+@keyframes floatSlowAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(4deg);
+  }
+  50% {
+    transform: translate3d(0, 9px, 0) rotate(-2deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-alt {
+  animation: floatSlowAlt 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-alt {
+    animation: none !important;
+  }
+}
+
+/* Print optimization for GI No. 70 Export Batch Slip */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-slip {
+    box-shadow: none !important;
+    border: 2px solid #144433 !important;
+  }
+}
