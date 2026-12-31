@@ -4,6 +4,8 @@ export const SEED_VERSION = 2;
 
 export function createSeedState(): FloriHubState {
   return {
+    marketRates: [],
+    dbFlowerFormat: { mallige: "Udupi Mallige", jajji: "Jajji (Pink Jasmine)", marigold: "Marigold (Chendu Hoovu)", garlands: "Festival Garlands" },
     selectedRegion: 'mangalore',
     preferredLanguage: 'en',
     lastUpdatedAt: '2026-12-31T05:15:00+05:30',
@@ -268,6 +270,7 @@ export function createSeedState(): FloriHubState {
         deliveryDate: '2027-01-01',
         deliverySlot: '6:00 AM',
         status: 'Fully Matched',
+        qtyPledged: 0,
         createdAt: '2026-12-30T17:10:00+05:30',
       },
       {
@@ -286,6 +289,7 @@ export function createSeedState(): FloriHubState {
         deliveryDate: '2027-01-01',
         deliverySlot: '6:15 AM',
         status: 'Fully Matched',
+        qtyPledged: 0,
         createdAt: '2026-12-30T18:20:00+05:30',
       },
       {
@@ -304,6 +308,7 @@ export function createSeedState(): FloriHubState {
         deliveryDate: '2027-01-01',
         deliverySlot: '6:30 AM',
         status: 'Fully Matched',
+        qtyPledged: 0,
         createdAt: '2026-12-30T19:05:00+05:30',
       },
       {
@@ -322,6 +327,7 @@ export function createSeedState(): FloriHubState {
         deliveryDate: '2027-01-01',
         deliverySlot: '6:30 AM',
         status: 'Fully Matched',
+        qtyPledged: 0,
         createdAt: '2026-12-30T20:10:00+05:30',
       },
       // Udupi
@@ -341,6 +347,7 @@ export function createSeedState(): FloriHubState {
         deliveryDate: '2027-01-01',
         deliverySlot: '6:00 AM',
         status: 'Fully Matched',
+        qtyPledged: 0,
         createdAt: '2026-12-30T17:15:00+05:30',
       },
       {
@@ -359,6 +366,7 @@ export function createSeedState(): FloriHubState {
         deliveryDate: '2027-01-01',
         deliverySlot: '6:15 AM',
         status: 'Fully Matched',
+        qtyPledged: 0,
         createdAt: '2026-12-30T19:40:00+05:30',
       },
       {
@@ -377,6 +385,7 @@ export function createSeedState(): FloriHubState {
         deliveryDate: '2027-01-01',
         deliverySlot: '6:30 AM',
         status: 'Fully Matched',
+        qtyPledged: 0,
         createdAt: '2026-12-30T20:30:00+05:30',
       },
       {
@@ -395,6 +404,7 @@ export function createSeedState(): FloriHubState {
         deliveryDate: '2027-01-01',
         deliverySlot: '6:30 AM',
         status: 'Fully Matched',
+        qtyPledged: 0,
         createdAt: '2026-12-30T20:50:00+05:30',
       },
     ],
@@ -531,6 +541,8 @@ export function createSeedState(): FloriHubState {
         destination: 'Car Street Flower Market, Mangalore (Bay A)',
         status: 'En Route',
         lastAlertSentAt: '04:19 AM',
+        village: 'Adyar & Vamanjoor',
+        crateCount: 5,
         alertCount: 1,
       },
       {
@@ -543,6 +555,8 @@ export function createSeedState(): FloriHubState {
         pickupSlot: '5:00 AM – 5:30 AM',
         destination: 'Car Street Flower Market, Mangalore (Bay B)',
         status: 'Scheduled',
+        village: 'Mulki & Surathkal',
+        crateCount: 4,
         alertCount: 0,
       },
       {
@@ -555,6 +569,8 @@ export function createSeedState(): FloriHubState {
         pickupSlot: '5:30 AM – 6:00 AM',
         destination: 'Hampankatta & Car Street Unload Hub',
         status: 'Scheduled',
+        village: 'Bantwal, Puttur & Moodbidri',
+        crateCount: 6,
         alertCount: 0,
       },
       // Udupi
@@ -569,6 +585,8 @@ export function createSeedState(): FloriHubState {
         destination: 'Udupi Rathabeedi Market (Bay A)',
         status: 'En Route',
         lastAlertSentAt: '04:22 AM',
+        village: 'Shankarapura',
+        crateCount: 4,
         alertCount: 1,
       },
       {
@@ -581,6 +599,8 @@ export function createSeedState(): FloriHubState {
         pickupSlot: '5:00 AM – 5:30 AM',
         destination: 'Udupi Hub & Bajpe Dispatch Van',
         status: 'Scheduled',
+        village: 'Shirva, Innanje & Katapady',
+        crateCount: 5,
         alertCount: 0,
       },
     ],

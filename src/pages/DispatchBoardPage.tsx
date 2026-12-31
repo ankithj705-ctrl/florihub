@@ -1,4 +1,5 @@
 import React from 'react';
+import type { NewDispatchInput } from '../services/dataService';
 import { motion } from 'motion/react';
 import {
   Droplets,
@@ -37,9 +38,12 @@ import {
 import { WhatsAppModal } from '../components/WhatsAppModal';
 
 interface DispatchBoardPageProps {
+  onDeleteDispatch: (dispatchId: string) => Promise<void> | void;
+  onDeleteRescue: (rescueId: string) => Promise<void> | void;
+  onAddDispatch: (input: NewDispatchInput) => Promise<void>;
   state: FloriHubState;
   onCycleDispatchStatus: (dispatchId: string) => void;
-  onRecordDriverAlert: (dispatchId: string) => void;
+  onRecordDriverAlert?: (dispatchId: string) => void;
   onTriggerRescue: (
     region: DataRegion,
     flowerType: FlowerTypeId,
@@ -97,7 +101,7 @@ export const DispatchBoardPage: React.FC<DispatchBoardPageProps> = ({
     modalDispatch && modalLoad ? buildDriverWhatsAppMessage(modalDispatch, modalLoad) : '';
 
   const handleOpenWhatsApp = (dispatch: AutoDispatch) => {
-    onRecordDriverAlert(dispatch.id);
+    onRecordDriverAlert?.(dispatch.id);
     setModalDispatch(dispatch);
   };
 
