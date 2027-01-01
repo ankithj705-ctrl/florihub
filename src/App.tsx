@@ -1,4 +1,16 @@
 import React from 'react';
+import { AddListingModal } from './components/AddListingModal';
+import { CartDrawer } from './components/CartDrawer';
+import { FeedbackModal } from './components/FeedbackModal';
+import { GoogleLoginModal } from './components/GoogleLoginModal';
+import { StoreToolbar, type StoreViewMode } from './components/StoreToolbar';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { CartProvider, useCart } from './context/CartContext';
+import { supabase } from './lib/supabase';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { MarketplacePage } from './pages/MarketplacePage';
+import { DEFAULT_APP_SETTINGS, fetchAppSettings, fetchMarketListings } from './services/marketplaceService';
+import type { AppSettings, MarketListing } from './types/marketplace';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
@@ -61,8 +73,74 @@ function roleToPageAndTab(role: DemoRole): { page: PageId; buyerTab?: 'bulk' | '
   }
 }
 
-export function App() {
+function AppContent() {
   const initialPrefs = React.useMemo(() => loadUiPrefs(), []);
+  const auth = useAuth();
+  const cart = useCart();
+  const [storeView, setStoreView] = React.useState<StoreViewMode>('store');
+  const [addListingOpen, setAddListingOpen] = React.useState(false);
+  const [feedbackOpen, setFeedbackOpen] = React.useState(false);
+  const [marketListings, setMarketListings] = React.useState<MarketListing[]>([]);
+  const [listingsLoading, setListingsLoading] = React.useState(false);
+  const [appSettings, setAppSettings] = React.useState<AppSettings>(DEFAULT_APP_SETTINGS);
+
+  const refreshMarketplace = React.useCallback(async () => {
+    if (!isSupabaseConfigured) return;
+    setListingsLoading(true);
+    try {
+      const [items, settings] = await Promise.all([
+        fetchMarketListings(),
+        fetchAppSettings(),
+      ]);
+      setMarketListings(items);
+      setAppSettings(settings);
+    } finally {
+      setListingsLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    void refreshMarketplace();
+    if (!supabase) return;
+    const channel = supabase.channel('florihub-store-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'market_listings' }, () => {
+        void refreshMarketplace();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, () => {
+        void refreshMarketplace();
+      })
+      .subscribe();
+    return () => {
+      void supabase?.removeChannel(channel);
+    };
+  }, [refreshMarketplace]);
+
+  React.useEffect(() => {
+    if (auth.authLoading || !auth.user || !auth.pendingAction) return;
+    const action = auth.pendingAction;
+    auth.clearPendingAction();
+    if (action === 'add_listing') {
+      setStoreView('store');
+      setAddListingOpen(true);
+    } else if (action === 'cart_checkout') {
+      setStoreView('store');
+      cart.openDrawer();
+    } else if (action === 'open_admin') {
+      setStoreView('admin');
+    }
+  }, [auth, cart]);
+
+  const handleOpenAddListing = () => {
+    if (!appSettings.allowPublicListings && !auth.isAdmin) {
+      setToastMsg('New seller listings are currently paused by the creator.');
+      return;
+    }
+    if (!auth.user) {
+      auth.openLoginModal('sell', 'add_listing');
+      return;
+    }
+    setAddListingOpen(true);
+  };
   const [state, setState] = React.useState<FloriHubState>(() =>
     createEmptyState(initialPrefs.selectedRegion, initialPrefs.preferredLanguage)
   );
@@ -350,7 +428,7 @@ export function App() {
           onRegionChange={handleRegionChange}
           onLanguageChange={handleLanguageChange}
           onRefreshLiveData={() => void refreshFromSupabase()}
-          onNavigate={handleNavigate}
+          onNavigate={(page, role) => { setStoreView('classic'); handleNavigate(page, role); }}
           onRoleChange={handleRoleChange}
         />
 
@@ -368,6 +446,16 @@ export function App() {
               </div>
             </div>
           )}
+
+          <StoreToolbar
+            storeView={storeView}
+            cartCount={cart.totalItems}
+            announcementBanner={appSettings.announcementBanner}
+            onChangeView={setStoreView}
+            onOpenAddListing={handleOpenAddListing}
+            onOpenCart={cart.openDrawer}
+            onOpenFeedback={() => setFeedbackOpen(true)}
+          />
 
           {/* Inline Database Error Banner */}
           {dbError && (
@@ -393,7 +481,24 @@ export function App() {
             </div>
           )}
 
-          {loading ? (
+          {storeView === 'store' ? (
+            <MarketplacePage
+              state={hydratedState}
+              listings={marketListings}
+              listingsLoading={listingsLoading}
+              onOpenAddListing={handleOpenAddListing}
+              onListingDeleted={(id) => setMarketListings((prev) => prev.filter((l) => l.id !== id))}
+              onToast={(msg) => setToastMsg(msg)}
+            />
+          ) : storeView === 'admin' ? (
+            <AdminDashboardPage
+              listings={marketListings}
+              appSettings={appSettings}
+              onSettingsUpdated={setAppSettings}
+              onListingDeleted={(id) => setMarketListings((prev) => prev.filter((l) => l.id !== id))}
+              onToast={(msg) => setToastMsg(msg)}
+            />
+          ) : loading ? (
             <div className="flex min-h-[45vh] flex-col items-center justify-center gap-3 rounded-3xl border border-jasmine-300 bg-white p-8 text-center shadow-card">
               <Loader2 className="h-8 w-8 animate-spin text-botanical-700" />
               <div className="text-base font-extrabold text-botanical-900">
@@ -465,14 +570,46 @@ export function App() {
         </main>
 
         <Footer
-          onRefreshLiveData={() => void refreshFromSupabase()}
+          onRefreshLiveData={() => { void refreshFromSupabase(); void refreshMarketplace(); }}
           isConfigured={isSupabaseConfigured}
           syncing={syncing}
+          onOpenFeedback={() => setFeedbackOpen(true)}
+          onOpenAdmin={() => setStoreView('admin')}
         />
-        <BottomNav activePage={activePage} onNavigate={(page) => handleNavigate(page)} />
+        <BottomNav activePage={activePage} onNavigate={(page) => { setStoreView('classic'); handleNavigate(page); }} />
+        <GoogleLoginModal />
+        <CartDrawer
+          defaultRegion={hydratedState.selectedRegion === 'all' ? 'udupi' : hydratedState.selectedRegion}
+          onOrderPlaced={(orderId) => setToastMsg(`Order placed! Ref: ${orderId.slice(0, 8).toUpperCase()}`)}
+        />
+        <AddListingModal
+          open={addListingOpen}
+          defaultRegion={hydratedState.selectedRegion === 'all' ? 'udupi' : hydratedState.selectedRegion}
+          onClose={() => setAddListingOpen(false)}
+          onCreated={(listing) => {
+            setMarketListings((prev) => [listing, ...prev]);
+            setToastMsg(`Published "${listing.title}"!`);
+          }}
+        />
+        <FeedbackModal
+          open={feedbackOpen}
+          allowFeedback={appSettings.allowFeedback}
+          onClose={() => setFeedbackOpen(false)}
+          onSubmitted={() => setToastMsg('Feedback sent to creator!')}
+        />
         <Toast message={toastMsg} onDismiss={() => setToastMsg(null)} />
       </div>
     </MotionConfig>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <CartProvider>
+        <AppContent />
+      </CartProvider>
+    </AuthProvider>
   );
 }
 
